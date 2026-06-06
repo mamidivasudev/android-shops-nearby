@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: shopnear
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:shopnear}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    show-sql: true
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+# JWT security settings
+app:
+  jwt:
+    secret: 9a4f2c8d3b7a1e5f8c2b4d6e9f1a3c5b7d9e2f4a6b8c1d3e5f7a9b0c2d4e6f8a9a4f2c8d3b7a1e5f8c2b4d6e9f1a3c5b7d9e2f4a6b8c1d3e5f7a9b0c2d4e6f8a
+    access-expiration-ms: 86400000 # 24 hours
+    refresh-expiration-ms: 604800000 # 7 days
+  s3:
+    bucket-name: ${AWS_S3_BUCKET:shopnear-assets}
+    region: ${AWS_REGION:us-east-1}
+    access-key: ${AWS_ACCESS_KEY_ID:mock-access-key}
+    secret-key: ${AWS_SECRET_ACCESS_KEY:mock-secret-key}
+  firebase:
+    config-path: ${FIREBASE_CONFIG_PATH:classpath:firebase-service-account.json}
+
+server:
+  port: 8080
+  error:
+    include-message: always
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html

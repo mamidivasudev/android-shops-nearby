@@ -1,0 +1,84 @@
+-- V1__init_schema.sql
+
+CREATE TABLE users (
+    id VARCHAR(36) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    mobile VARCHAR(20) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL,
+    avatar_url VARCHAR(512),
+    fcm_token VARCHAR(255),
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE categories (
+    id VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE shops (
+    id VARCHAR(36) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    address VARCHAR(512) NOT NULL,
+    image_url VARCHAR(512),
+    latitude DOUBLE PRECISION NOT NULL,
+    longitude DOUBLE PRECISION NOT NULL,
+    owner_id VARCHAR(36) NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+    is_open BOOLEAN NOT NULL DEFAULT TRUE,
+    is_approved BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE shop_categories (
+    shop_id VARCHAR(36) NOT NULL REFERENCES shops(id) ON DELETE CASCADE,
+    category_id VARCHAR(50) NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
+    PRIMARY KEY (shop_id, category_id)
+);
+
+CREATE TABLE products (
+    id VARCHAR(36) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    image_url VARCHAR(512),
+    price DOUBLE PRECISION NOT NULL,
+    stock_quantity INTEGER NOT NULL DEFAULT 0,
+    unit VARCHAR(50) NOT NULL DEFAULT 'piece',
+    is_available BOOLEAN NOT NULL DEFAULT TRUE,
+    shop_id VARCHAR(36) NOT NULL REFERENCES shops(id) ON DELETE CASCADE,
+    category_id VARCHAR(50) NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE orders (
+    id VARCHAR(36) PRIMARY KEY,
+    customer_id VARCHAR(36) NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    shop_id VARCHAR(36) NOT NULL REFERENCES shops(id) ON DELETE RESTRICT,
+    status VARCHAR(50) NOT NULL DEFAULT 'REQUEST_SENT',
+    delivery_type VARCHAR(50) NOT NULL DEFAULT 'SELF_PICKUP',
+    delivery_address VARCHAR(512),
+    total_amount DOUBLE PRECISION DEFAULT 0.0,
+    delivery_charge DOUBLE PRECISION DEFAULT 0.0,
+    customer_note TEXT,
+    ocr_image_url VARCHAR(512),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE order_items (
+    id VARCHAR(36) PRIMARY KEY,
+    order_id VARCHAR(36) NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    product_id VARCHAR(36) NOT NULL,
+    product_name VARCHAR(255) NOT NULL,
+    requested_price DOUBLE PRECISION NOT NULL,
+    confirmed_price DOUBLE PRECISION,
+    requested_quantity INTEGER NOT NULL,
+    confirmed_quantity INTEGER,
+    is_available BOOLEAN,
+    image_url VARCHAR(512)
+);

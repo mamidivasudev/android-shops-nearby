@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: shopnear-db
+    environment:
+      POSTGRES_DB: shopnear
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - shopnear-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d shopnear"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shopnear-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=shopnear
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - AWS_ACCESS_KEY_ID=mock-access-key
+      - AWS_SECRET_ACCESS_KEY=mock-secret-key
+      - AWS_S3_BUCKET=shopnear-assets
+      - AWS_REGION=us-east-1
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - shopnear-network
+
+volumes:
+  postgres-data:
+
+networks:
+  shopnear-network:
+    driver: bridge
